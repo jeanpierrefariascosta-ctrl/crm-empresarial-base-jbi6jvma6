@@ -62,7 +62,7 @@ export default function ExecutiveDashboard() {
     Promise.all([
       pb
         .collection('clientes')
-        .getFullList({ filter: `empresa_id="${user.empresa_id}"`, sort: 'nome' }),
+        .getFullList({ filter: `empresa_id="${user.empresa_id}"`, sort: 'razao_social' }),
       pb
         .collection('users')
         .getFullList({ filter: `empresa_id="${user.empresa_id}" && ativo=true`, sort: 'name' }),
@@ -91,7 +91,9 @@ export default function ExecutiveDashboard() {
       ? 0
       : Math.round(lista.reduce((acc, c) => acc + (c.percentual_conclusao || 0), 0) / lista.length)
 
-  const leadsAbertos = dados.leads.filter((l) => !['ganho', 'perdido'].includes(l.status)).length
+  const leadsAbertos = dados.leads.filter(
+    (l) => !['fechado', 'perdido'].includes(l.etapa_kanban),
+  ).length
 
   if (carregando) {
     return <div className="py-20 text-center text-muted-foreground">Carregando painel…</div>

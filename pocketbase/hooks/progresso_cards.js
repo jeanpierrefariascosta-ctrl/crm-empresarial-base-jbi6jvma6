@@ -37,7 +37,8 @@ onRecordCreate(
         pai.set('percentual_conclusao', pct)
         if (todasConcluidas) {
           pai.set('status', 'concluida')
-          if (!pai.getString('data_conclusao')) pai.set('data_conclusao', new Date())
+          if (!pai.getString('data_conclusao_realizada'))
+            pai.set('data_conclusao_realizada', new Date())
         }
         app.save(pai)
       }
@@ -103,10 +104,11 @@ onRecordUpdate(
         pai.set('percentual_conclusao', pct)
         if (todasConcluidas) {
           pai.set('status', 'concluida')
-          if (!pai.getString('data_conclusao')) pai.set('data_conclusao', new Date())
+          if (!pai.getString('data_conclusao_realizada'))
+            pai.set('data_conclusao_realizada', new Date())
         } else if (pai.getString('status') === 'concluida') {
           pai.set('status', 'em_andamento')
-          pai.set('data_conclusao', null)
+          pai.set('data_conclusao_realizada', null)
         }
         app.save(pai)
       }

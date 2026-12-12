@@ -52,7 +52,6 @@ function SubtarefaForm({
     try {
       const rec = await pb.collection('tarefas').create({
         empresa_id: empresaId,
-        card_id: cardId,
         projeto_id: cardId,
         tarefa_pai_id: tarefaPaiId,
         titulo: titulo.trim(),

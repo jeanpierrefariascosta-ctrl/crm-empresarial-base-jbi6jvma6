@@ -339,7 +339,6 @@ export function TarefaFormDialog({
       const rec = await pb.collection('tarefas').create({
         empresa_id: empresaId,
         projeto_id: cardId,
-        card_id: cardId,
         titulo: titulo.trim(),
         status: 'aberta',
         prioridade,
