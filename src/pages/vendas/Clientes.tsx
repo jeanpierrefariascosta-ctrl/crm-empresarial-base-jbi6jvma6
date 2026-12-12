@@ -70,7 +70,7 @@ const formSchema = z.object({
   bairro: z.string().optional(),
   cidade: z.string().optional(),
   uf: z.string().optional(),
-  status: z.enum(['ativo', 'inativo']).default('ativo'),
+  status: z.enum(['ativo', 'inativo']),
   socios: z.any().optional(),
   cnae: z.string().optional(),
   data_abertura: z.string().optional(),

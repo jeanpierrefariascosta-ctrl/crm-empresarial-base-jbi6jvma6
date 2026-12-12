@@ -25,7 +25,7 @@ import CampanhaPublica from './pages/marketing/CampanhaPublica'
 import NotFound from './pages/NotFound'
 
 const App = () => (
-  <ThemeProvider defaultTheme="dark" attribute="class">
+  <ThemeProvider defaultTheme="light" attribute="class" forcedTheme="light">
     <AuthProvider>
       <BrowserRouter>
         <TooltipProvider>

@@ -105,7 +105,7 @@ export default function SalesDashboard() {
                     tickLine={false}
                     axisLine={false}
                   />
-                  <RechartsTooltip content={<ChartTooltipContent />} />
+                  <RechartsTooltip content={(props: any) => <ChartTooltipContent {...props} />} />
                   <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

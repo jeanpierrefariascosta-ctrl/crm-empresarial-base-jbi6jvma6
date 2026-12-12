@@ -51,6 +51,7 @@ import {
 const STATUS_OPTIONS = [
   { value: 'aberta', label: 'Aberta' },
   { value: 'em_andamento', label: 'Em andamento' },
+  { value: 'em_revisao', label: 'Em revisão' },
   { value: 'concluida', label: 'Concluída' },
   { value: 'encerrada', label: 'Encerrada' },
 ]
@@ -59,30 +60,39 @@ const PRIORIDADE_OPTIONS = [
   { value: 'baixa', label: 'Baixa' },
   { value: 'media', label: 'Média' },
   { value: 'alta', label: 'Alta' },
+  { value: 'critica', label: 'Crítica' },
 ]
 
+// Mapas cobrem status de PROJETOS e de TAREFAS (usados em badges mistos).
 const STATUS_LABEL: Record<string, string> = {
-  backlog: 'Backlog',
-  to_do: 'A fazer',
-  in_progress: 'Em andamento',
-  review: 'Em revisão',
-  done: 'Concluído',
-  suspended: 'Suspenso',
+  planejado: 'Planejado',
+  em_andamento: 'Em andamento',
+  concluido: 'Concluído',
+  suspenso: 'Suspenso',
+  cancelado: 'Cancelado',
+  aberta: 'Aberta',
+  em_revisao: 'Em revisão',
+  concluida: 'Concluída',
+  encerrada: 'Encerrada',
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  backlog: 'bg-muted text-muted-foreground',
-  to_do: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
-  in_progress: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
-  review: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-  done: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-  suspended: 'bg-red-500/15 text-red-600 dark:text-red-400',
+  planejado: 'bg-muted text-muted-foreground',
+  em_andamento: 'bg-blue-500/15 text-blue-600',
+  concluido: 'bg-emerald-500/15 text-emerald-600',
+  suspenso: 'bg-amber-500/15 text-amber-600',
+  cancelado: 'bg-red-500/15 text-red-600',
+  aberta: 'bg-sky-500/15 text-sky-600',
+  em_revisao: 'bg-amber-500/15 text-amber-600',
+  concluida: 'bg-emerald-500/15 text-emerald-600',
+  encerrada: 'bg-muted text-muted-foreground',
 }
 
 const PRIORIDADE_BADGE: Record<string, string> = {
   baixa: 'bg-muted text-muted-foreground',
-  media: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-  alta: 'bg-red-500/15 text-red-600 dark:text-red-400',
+  media: 'bg-amber-500/15 text-amber-600',
+  alta: 'bg-orange-500/15 text-orange-600',
+  critica: 'bg-red-500/15 text-red-600',
 }
 
 type FormTarefa = {
@@ -288,7 +298,8 @@ export default function ProjectDetails() {
   }).length
   const atrasoProjeto =
     projeto.data_fim_planejada &&
-    projeto.status !== 'done' &&
+    projeto.status !== 'concluido' &&
+    projeto.status !== 'cancelado' &&
     new Date(projeto.data_fim_planejada) < new Date()
 
   const nomeResponsavel = (idResp?: string, expanded?: any) =>

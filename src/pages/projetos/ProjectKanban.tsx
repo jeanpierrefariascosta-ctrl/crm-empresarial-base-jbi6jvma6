@@ -29,14 +29,17 @@ import { CalendarDays, ClipboardList, Flag, Plus, User as UserIcon, Users } from
 
 const COLUNAS = [
   { id: 'aberta', label: 'A fazer' },
-  { id: 'em_andamento', label: 'Em andamento' },
+  { id: 'em_andamento', label: 'Em progresso' },
+  { id: 'em_revisao', label: 'Em revisão' },
   { id: 'concluida', label: 'Concluída' },
+  { id: 'encerrada', label: 'Encerrada' },
 ]
 
 const PRIORIDADE_BADGE: Record<string, string> = {
   baixa: 'bg-muted text-muted-foreground',
-  media: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-  alta: 'bg-red-500/15 text-red-600 dark:text-red-400',
+  media: 'bg-amber-500/15 text-amber-600',
+  alta: 'bg-orange-500/15 text-orange-600',
+  critica: 'bg-red-500/15 text-red-600',
 }
 
 type FormTarefa = {
@@ -73,6 +76,7 @@ export default function ProjectKanban() {
   const [form, setForm] = useState<FormTarefa>(FORM_VAZIO)
   const [editando, setEditando] = useState<any>(null)
   const [salvando, setSalvando] = useState(false)
+  const [formProjetoId, setFormProjetoId] = useState('')
 
   const fetchData = useCallback(async () => {
     try {
@@ -161,7 +165,8 @@ export default function ProjectKanban() {
         toast.success('Atividade atualizada com sucesso!')
       } else {
         const projetoSel =
-          projetoAtivo !== 'all' ? projetos.find((p) => p.id === projetoAtivo) : projetos[0]
+          projetos.find((p) => p.id === formProjetoId) ||
+          (projetoAtivo !== 'all' ? projetos.find((p) => p.id === projetoAtivo) : projetos[0])
         if (!projetoSel) {
           toast.error('Crie um projeto antes de adicionar atividades.')
           setSalvando(false)
@@ -234,6 +239,7 @@ export default function ProjectKanban() {
           onClick={() => {
             setEditando(null)
             setForm(FORM_VAZIO)
+            setFormProjetoId(projetoAtivo !== 'all' ? projetoAtivo : '')
             setFormOpen(true)
           }}
         >
@@ -494,8 +500,8 @@ export default function ProjectKanban() {
               <div className="space-y-2">
                 <Label htmlFor="kanban-projeto">Projeto</Label>
                 <Select
-                  value={projetoAtivo !== 'all' ? projetoAtivo : undefined}
-                  onValueChange={(v) => setProjetoAtivo(v)}
+                  value={formProjetoId || undefined}
+                  onValueChange={(v) => setFormProjetoId(v)}
                 >
                   <SelectTrigger id="kanban-projeto" aria-label="Projeto da atividade">
                     <SelectValue placeholder="Selecione o projeto" />
@@ -531,8 +537,8 @@ export default function ProjectKanban() {
               administrador.
             </p>
             <Button asChild variant="outline">
-              <Link to="/projetos/novo">
-                <ClipboardList className="mr-2 h-4 w-4" /> Ir para criação de projetos
+              <Link to="/projetos/dashboard">
+                <ClipboardList className="mr-2 h-4 w-4" /> Criar projeto no dashboard
               </Link>
             </Button>
           </CardContent>

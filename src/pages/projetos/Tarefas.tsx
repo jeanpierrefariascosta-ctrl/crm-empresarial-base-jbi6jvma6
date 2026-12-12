@@ -94,24 +94,50 @@ export default function Tarefas() {
     }
   }
 
+  const STATUS_TAREFA_LABEL: Record<string, string> = {
+    aberta: 'Aberta',
+    em_andamento: 'Em andamento',
+    em_revisao: 'Em revisão',
+    concluida: 'Concluída',
+    encerrada: 'Encerrada',
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'em_progresso':
+      case 'aberta':
         return (
-          <Badge variant="secondary" className="bg-blue-500/20 text-blue-500">
-            <Clock className="w-3 h-3 mr-1" /> Em Progresso
+          <Badge variant="secondary" className="bg-sky-500/15 text-sky-700">
+            <AlertCircle className="w-3 h-3 mr-1" /> Aberta
+          </Badge>
+        )
+      case 'em_andamento':
+        return (
+          <Badge variant="secondary" className="bg-blue-500/15 text-blue-700">
+            <Clock className="w-3 h-3 mr-1" /> Em andamento
+          </Badge>
+        )
+      case 'em_revisao':
+        return (
+          <Badge variant="secondary" className="bg-amber-500/15 text-amber-700">
+            <Clock className="w-3 h-3 mr-1" /> Em revisão
           </Badge>
         )
       case 'concluida':
         return (
-          <Badge variant="secondary" className="bg-emerald-500/20 text-emerald-500">
+          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700">
             <CheckCircle2 className="w-3 h-3 mr-1" /> Concluída
+          </Badge>
+        )
+      case 'encerrada':
+        return (
+          <Badge variant="secondary" className="bg-muted text-muted-foreground">
+            <CheckCircle2 className="w-3 h-3 mr-1" /> Encerrada
           </Badge>
         )
       default:
         return (
           <Badge variant="outline">
-            <AlertCircle className="w-3 h-3 mr-1" /> {status}
+            <AlertCircle className="w-3 h-3 mr-1" /> {STATUS_TAREFA_LABEL[status] || status}
           </Badge>
         )
     }
@@ -174,10 +200,7 @@ export default function Tarefas() {
                     <TableCell className="font-medium">
                       <div className="flex items-center space-x-2">
                         {isBlocked && (
-                          <Lock
-                            className="w-4 h-4 text-orange-500"
-                            aria-label="Bloqueada"
-                          />
+                          <Lock className="w-4 h-4 text-orange-500" aria-label="Bloqueada" />
                         )}
                         <span>{t.titulo}</span>
                       </div>

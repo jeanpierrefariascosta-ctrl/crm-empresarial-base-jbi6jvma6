@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:25:12.445Z",
+  "generatedAt": "2026-12-12T14:52:45.181Z",
   "collections": [
     {
       "name": "users",
@@ -529,7 +529,7 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["aberta", "em_progresso", "concluida", "encerrada"]
+          "selectValues": ["aberta", "em_andamento", "em_revisao", "concluida", "encerrada"]
         },
         {
           "name": "prioridade",
@@ -614,6 +614,12 @@
         {
           "name": "subtarefas",
           "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "premissas",
+          "type": "text",
           "required": false,
           "system": false
         }
@@ -999,7 +1005,7 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["backlog", "to_do", "in_progress", "review", "done", "suspended"]
+          "selectValues": ["planejado", "em_andamento", "concluido", "suspenso", "cancelado"]
         },
         {
           "name": "data_inicio",
@@ -1058,6 +1064,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "premissas",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": []
