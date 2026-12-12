@@ -32,14 +32,24 @@ import {
 } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { CardFormDialog } from '@/components/projetos/CardFormDialog'
+import CardDetailsSheet from '@/components/projetos/CardDetailsSheet'
 
 export default function Tarefas() {
-  const { selectedEmpresaId } = useAuth()
+  const { user, selectedEmpresaId } = useAuth() as any
   const [tarefas, setTarefas] = useState<any[]>([])
   const [closureModalOpen, setClosureModalOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<any>(null)
   const [motivo, setMotivo] = useState('')
   const [observacao, setObservacao] = useState('')
+  const [formCardOpen, setFormCardOpen] = useState(false)
+  const [cardDetalhe, setCardDetalhe] = useState<string | null>(null)
+  const [cardFichaOpen, setCardFichaOpen] = useState(false)
+  const [clientes, setClientes] = useState<any[]>([])
+  const [usuarios, setUsuarios] = useState<any[]>([])
+  const [projetosLista, setProjetosLista] = useState<any[]>([])
+
+  const empresaId = selectedEmpresaId || user?.empresa_id
 
   const fetchTarefas = async () => {
     if (!selectedEmpresaId) return
@@ -54,6 +64,33 @@ export default function Tarefas() {
       /* intentionally ignored */
     }
   }
+
+  const carregarAuxiliares = async () => {
+    if (!empresaId) return
+    try {
+      const [cs, us, ps] = await Promise.all([
+        pb
+          .collection('clientes')
+          .getFullList({ filter: `empresa_id="${empresaId}"`, sort: 'nome' }),
+        pb
+          .collection('users')
+          .getFullList({ filter: `empresa_id="${empresaId}" && ativo=true`, sort: 'name' }),
+        pb
+          .collection('projetos')
+          .getFullList({ filter: `empresa_id="${empresaId}"`, sort: '-created' }),
+      ])
+      setClientes(cs)
+      setUsuarios(us)
+      setProjetosLista(ps)
+    } catch (err) {
+      console.error('Erro ao carregar listas auxiliares', err)
+    }
+  }
+
+  useEffect(() => {
+    carregarAuxiliares()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [empresaId])
 
   useEffect(() => {
     fetchTarefas()
@@ -169,8 +206,8 @@ export default function Tarefas() {
           <h2 className="text-3xl font-bold tracking-tight">Tarefas</h2>
           <p className="text-muted-foreground">Gerenciamento de atividades e dependências.</p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" /> Nova Tarefa
+        <Button onClick={() => setFormCardOpen(true)} disabled={!projetosLista.length}>
+          <Plus className="mr-2 h-4 w-4" /> Novo Card
         </Button>
       </div>
 
@@ -199,9 +236,21 @@ export default function Tarefas() {
                   (b: any) => b.status !== 'concluida' && b.status !== 'encerrada',
                 )
                 return (
-                  <TableRow key={t.id}>
+                  <TableRow key={t.id} className="cursor-pointer hover:bg-muted/40">
                     <TableCell className="font-medium">
                       <div className="flex items-center space-x-2">
+                        <button
+                          type="button"
+                          className="text-left hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+                          onClick={() => {
+                            if (!t.projeto_id) return
+                            setCardDetalhe(t.projeto_id)
+                            setCardFichaOpen(true)
+                          }}
+                          aria-label={`Abrir ficha do card de ${t.titulo}`}
+                        >
+                          <span>{t.titulo}</span>
+                        </button>
                         {t.tarefa_pai_id && (
                           <span
                             className="text-xs text-muted-foreground border rounded px-1"
@@ -213,7 +262,6 @@ export default function Tarefas() {
                         {isBlocked && (
                           <Lock className="w-4 h-4 text-orange-500" aria-label="Bloqueada" />
                         )}
-                        <span>{t.titulo}</span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -290,6 +338,23 @@ export default function Tarefas() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CardFormDialog
+        aberto={formCardOpen}
+        onOpenChange={setFormCardOpen}
+        empresaId={empresaId}
+        clientes={clientes}
+        usuarios={usuarios}
+        card={null}
+        salvo={() => fetchTarefas()}
+      />
+
+      <CardDetailsSheet
+        cardId={cardFichaOpen && cardDetalhe ? cardDetalhe : ''}
+        aberto={cardFichaOpen}
+        onOpenChange={setCardFichaOpen}
+        atualizado={() => fetchTarefas()}
+      />
     </div>
   )
 }

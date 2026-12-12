@@ -47,6 +47,7 @@ import {
   ArrowLeft,
   ClipboardList,
 } from 'lucide-react'
+import CardDetailsSheet from '@/components/projetos/CardDetailsSheet'
 
 const STATUS_OPTIONS = [
   { value: 'aberta', label: 'Aberta' },
@@ -132,6 +133,7 @@ export default function ProjectDetails() {
   const [excluindoId, setExcluindoId] = useState<string | null>(null)
   const [premissasEdit, setPremissasEdit] = useState<string | null>(null)
   const [salvandoPremissas, setSalvandoPremissas] = useState(false)
+  const [fichaOpen, setFichaOpen] = useState(false)
 
   const fetchData = useCallback(async () => {
     if (!id) return
@@ -512,7 +514,14 @@ export default function ProjectDetails() {
                           {hasBlocks && (
                             <Lock className="w-4 h-4 text-orange-500" aria-hidden="true" />
                           )}
-                          {t.titulo}
+                          <button
+                            type="button"
+                            className="text-left hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+                            onClick={() => setFichaOpen(true)}
+                            aria-label={`Abrir ficha do card ${t.titulo}`}
+                          >
+                            {t.titulo}
+                          </button>
                           <Badge
                             variant="secondary"
                             className={`uppercase text-[10px] ${PRIORIDADE_BADGE[t.prioridade] || ''}`}
@@ -820,6 +829,13 @@ export default function ProjectDetails() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <CardDetailsSheet
+        cardId={id || ''}
+        aberto={fichaOpen}
+        onOpenChange={setFichaOpen}
+        atualizado={() => fetchData()}
+      />
     </div>
   )
 }

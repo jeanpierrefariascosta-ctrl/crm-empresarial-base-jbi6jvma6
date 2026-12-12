@@ -15,14 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+
 import {
   Select,
   SelectContent,
@@ -33,6 +26,8 @@ import {
 import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
 import { ClipboardList, Flag, Plus, User as UserIcon, Users } from 'lucide-react'
+import { CardFormDialog } from '@/components/projetos/CardFormDialog'
+import CardDetailsSheet from '@/components/projetos/CardDetailsSheet'
 
 const STATUS_LABEL: Record<string, string> = {
   planejado: 'Planejado',
@@ -56,16 +51,9 @@ export default function ProjectDashboard() {
   const [tarefas, setTarefas] = useState<any[]>([])
   const [usuarios, setUsuarios] = useState<any[]>([])
   const [carregando, setCarregando] = useState(true)
-  const [novoOpen, setNovoOpen] = useState(false)
-  const [salvando, setSalvando] = useState(false)
-  const [novo, setNovo] = useState({
-    nome: '',
-    cliente_id: '',
-    responsavel_id: '',
-    data_inicio: '',
-    data_fim_planejada: '',
-    premissas: '',
-  })
+  const [formCardOpen, setFormCardOpen] = useState(false)
+  const [fichaCardId, setFichaCardId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
 
   const fetchData = useCallback(async () => {
     try {
@@ -141,47 +129,6 @@ export default function ProjectDashboard() {
     }
   }, [projetos, tarefas])
 
-  const salvarNovoProjeto = async () => {
-    if (!novo.nome.trim()) {
-      toast.error('Informe o nome do projeto.')
-      return
-    }
-    setSalvando(true)
-    try {
-      await pb.collection('projetos').create({
-        empresa_id: user.empresa_id,
-        nome: novo.nome.trim(),
-        cliente_id: novo.cliente_id || null,
-        responsavel_id: novo.responsavel_id || null,
-        status: 'planejado',
-        data_inicio: novo.data_inicio
-          ? new Date(`${novo.data_inicio}T12:00:00`).toISOString()
-          : null,
-        data_fim_planejada: novo.data_fim_planejada
-          ? new Date(`${novo.data_fim_planejada}T12:00:00`).toISOString()
-          : null,
-        premissas: novo.premissas.trim(),
-        valor: 0,
-      })
-      toast.success('Projeto criado com sucesso!')
-      setNovoOpen(false)
-      setNovo({
-        nome: '',
-        cliente_id: '',
-        responsavel_id: '',
-        data_inicio: '',
-        data_fim_planejada: '',
-        premissas: '',
-      })
-      await fetchData()
-    } catch (err: any) {
-      console.error(err)
-      toast.error(err?.message || 'Erro ao criar o projeto.')
-    } finally {
-      setSalvando(false)
-    }
-  }
-
   const progressoProjeto = (pid: string) => {
     const ts = tarefas.filter((t) => t.projeto_id === pid)
     if (ts.length === 0) return { pct: 0, total: 0, concluidas: 0, atrasadas: 0 }
@@ -218,8 +165,8 @@ export default function ProjectDashboard() {
             Visão geral de projetos, atividades, prazos e responsáveis.
           </p>
         </div>
-        <Button onClick={() => setNovoOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Novo projeto
+        <Button onClick={() => setFormCardOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" /> Novo card
         </Button>
       </div>
 
@@ -296,7 +243,17 @@ export default function ProjectDashboard() {
               <Card key={p.id} className="flex flex-col">
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-base">{p.nome}</CardTitle>
+                    <button
+                      type="button"
+                      className="text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+                      onClick={() => {
+                        setFichaCardId(p.id)
+                        setFichaOpen(true)
+                      }}
+                      aria-label={`Abrir ficha do card ${p.nome}`}
+                    >
+                      <CardTitle className="text-base hover:underline">{p.nome}</CardTitle>
+                    </button>
                     <Badge
                       variant="secondary"
                       className={`shrink-0 uppercase text-[10px] ${STATUS_BADGE[p.status] || ''}`}
@@ -359,105 +316,24 @@ export default function ProjectDashboard() {
         </div>
       )}
 
-      {/* NOVO PROJETO */}
-      <Dialog open={novoOpen} onOpenChange={setNovoOpen}>
-        <DialogContent className="max-w-lg max-h-[85dvh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Novo projeto</DialogTitle>
-            <DialogDescription>
-              Defina nome, cliente, responsável, datas e premissas iniciais.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label htmlFor="proj-nome">Nome *</Label>
-              <Input
-                id="proj-nome"
-                value={novo.nome}
-                onChange={(e) => setNovo({ ...novo, nome: e.target.value })}
-                placeholder="Ex.: Implantação CRM — Cliente X"
-                autoComplete="off"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="proj-cliente">Cliente</Label>
-                <Select
-                  value={novo.cliente_id || undefined}
-                  onValueChange={(v) => setNovo({ ...novo, cliente_id: v })}
-                >
-                  <SelectTrigger id="proj-cliente" aria-label="Cliente do projeto">
-                    <SelectValue placeholder="Selecione…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clientes.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.razao_social || c.nome_fantasia || c.id}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="proj-responsavel">Responsável</Label>
-                <Select
-                  value={novo.responsavel_id || undefined}
-                  onValueChange={(v) => setNovo({ ...novo, responsavel_id: v })}
-                >
-                  <SelectTrigger id="proj-responsavel" aria-label="Responsável pelo projeto">
-                    <SelectValue placeholder="Selecione…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {usuarios.map((u) => (
-                      <SelectItem key={u.id} value={u.id}>
-                        {u.nome_completo || u.name || u.email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="proj-inicio">Data de início</Label>
-                <Input
-                  id="proj-inicio"
-                  type="date"
-                  value={novo.data_inicio}
-                  onChange={(e) => setNovo({ ...novo, data_inicio: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="proj-fim">Fim planejado</Label>
-                <Input
-                  id="proj-fim"
-                  type="date"
-                  value={novo.data_fim_planejada}
-                  onChange={(e) => setNovo({ ...novo, data_fim_planejada: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="proj-premissas">Premissas do projeto</Label>
-              <textarea
-                id="proj-premissas"
-                value={novo.premissas}
-                onChange={(e) => setNovo({ ...novo, premissas: e.target.value })}
-                className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-h-[80px] resize-y"
-                placeholder="Escopo, condições assumidas, dependências do cliente…"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNovoOpen(false)} disabled={salvando}>
-              Cancelar
-            </Button>
-            <Button onClick={salvarNovoProjeto} disabled={salvando}>
-              {salvando ? 'Criando…' : 'Criar projeto'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CardFormDialog
+        aberto={formCardOpen}
+        onOpenChange={setFormCardOpen}
+        empresaId={user.empresa_id}
+        clientes={clientes}
+        usuarios={usuarios}
+        card={null}
+        salvo={() => fetchData()}
+      />
+
+      <CardDetailsSheet
+        cardId={fichaOpen && fichaCardId ? fichaCardId : ''}
+        aberto={fichaOpen}
+        onOpenChange={(v) => {
+          setFichaOpen(v)
+          if (!v) fetchData()
+        }}
+      />
     </div>
   )
 }

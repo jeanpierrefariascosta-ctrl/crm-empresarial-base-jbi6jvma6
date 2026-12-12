@@ -17,6 +17,7 @@ import {
   Plus,
 } from 'lucide-react'
 import { formatarMoeda } from '@/lib/cards'
+import { CardFormDialog } from '@/components/projetos/CardFormDialog'
 
 type Resumo = {
   cards: any[]
@@ -27,6 +28,9 @@ export default function ExecutiveDashboard() {
   const { user } = useAuth() as any
   const [dados, setDados] = useState<Resumo>({ cards: [], leads: [] })
   const [carregando, setCarregando] = useState(true)
+  const [formCardOpen, setFormCardOpen] = useState(false)
+  const [clientes, setClientes] = useState<any[]>([])
+  const [usuarios, setUsuarios] = useState<any[]>([])
 
   const carregar = useCallback(async () => {
     if (!user?.empresa_id) return
@@ -53,6 +57,23 @@ export default function ExecutiveDashboard() {
     carregar()
   }, [carregar])
 
+  useEffect(() => {
+    if (!user?.empresa_id) return
+    Promise.all([
+      pb
+        .collection('clientes')
+        .getFullList({ filter: `empresa_id="${user.empresa_id}"`, sort: 'nome' }),
+      pb
+        .collection('users')
+        .getFullList({ filter: `empresa_id="${user.empresa_id}" && ativo=true`, sort: 'name' }),
+    ])
+      .then(([cs, us]) => {
+        setClientes(cs)
+        setUsuarios(us)
+      })
+      .catch(() => {})
+  }, [user?.empresa_id])
+
   const cards = dados.cards
   const vendas = cards.filter((c) => c.grupo === 'vendas')
   const projetos = cards.filter((c) => c.grupo !== 'vendas')
@@ -78,11 +99,16 @@ export default function ExecutiveDashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Painel Executivo</h1>
-        <p className="text-muted-foreground">
-          Visão geral consolidada de Vendas e Projetos da empresa.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Painel Executivo</h1>
+          <p className="text-muted-foreground">
+            Visão geral consolidada de Vendas e Projetos da empresa.
+          </p>
+        </div>
+        <Button onClick={() => setFormCardOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" /> Novo card
+        </Button>
       </div>
 
       {/* Indicadores gerais */}
@@ -233,6 +259,16 @@ export default function ExecutiveDashboard() {
           <Link to="/usuarios">Gerenciar usuários</Link>
         </Button>
       </div>
+
+      <CardFormDialog
+        aberto={formCardOpen}
+        onOpenChange={setFormCardOpen}
+        empresaId={user.empresa_id}
+        clientes={clientes}
+        usuarios={usuarios}
+        card={null}
+        salvo={() => carregar()}
+      />
     </div>
   )
 }

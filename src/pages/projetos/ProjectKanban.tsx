@@ -26,6 +26,7 @@ import {
 import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
 import { CalendarDays, ClipboardList, Flag, Plus, User as UserIcon, Users } from 'lucide-react'
+import CardDetailsSheet from '@/components/projetos/CardDetailsSheet'
 
 const COLUNAS = [
   { id: 'aberta', label: 'A fazer' },
@@ -77,6 +78,8 @@ export default function ProjectKanban() {
   const [editando, setEditando] = useState<any>(null)
   const [salvando, setSalvando] = useState(false)
   const [formProjetoId, setFormProjetoId] = useState('')
+  const [fichaCardId, setFichaCardId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
 
   const fetchData = useCallback(async () => {
     try {
@@ -313,7 +316,18 @@ export default function ProjectKanban() {
                       className="bg-card border rounded-md p-3 cursor-grab active:cursor-grabbing hover:border-primary transition-colors"
                       aria-label={`Atividade ${t.titulo}`}
                     >
-                      <div className="font-medium text-sm mb-1">{t.titulo}</div>
+                      <button
+                        type="button"
+                        className="font-medium text-sm mb-1 text-left w-full hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+                        onClick={() => {
+                          if (!t.projeto_id) return
+                          setFichaCardId(t.projeto_id)
+                          setFichaOpen(true)
+                        }}
+                        aria-label={`Abrir ficha do card de ${t.titulo}`}
+                      >
+                        {t.titulo}
+                      </button>
                       {t.descricao && (
                         <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
                           {t.descricao}
@@ -527,6 +541,15 @@ export default function ProjectKanban() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CardDetailsSheet
+        cardId={fichaCardId || ''}
+        aberto={fichaOpen}
+        onOpenChange={(v) => {
+          setFichaOpen(v)
+          if (!v) fetchData()
+        }}
+      />
 
       {projetos.length === 0 && !carregando && (
         <Card>
