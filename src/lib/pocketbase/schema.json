@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-12T14:52:45.181Z",
+  "generatedAt": "2026-12-12T17:23:57.053Z",
   "collections": [
     {
       "name": "users",
       "type": "auth",
       "apiRules": {
-        "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id && ativo = true",
-        "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id && ativo = true",
-        "create": "",
-        "update": "id = @request.auth.id",
+        "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != '' && @request.body.empresa_id = @request.auth.empresa_id",
+        "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "delete": "id = @request.auth.id"
       },
       "fields": [
@@ -68,6 +68,18 @@
         {
           "name": "ativo",
           "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "telefone",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "cargo",
+          "type": "text",
           "required": false,
           "system": false
         }
@@ -622,6 +634,25 @@
           "type": "text",
           "required": false,
           "system": false
+        },
+        {
+          "name": "tarefa_pai_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "tarefas"
+        },
+        {
+          "name": "percentual_conclusao",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "data_inicio",
+          "type": "date",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": []
@@ -990,7 +1021,7 @@
         {
           "name": "cliente_id",
           "type": "relation",
-          "required": true,
+          "required": false,
           "system": false,
           "collectionRef": "clientes"
         },
@@ -1068,6 +1099,38 @@
         {
           "name": "premissas",
           "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "grupo",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["vendas", "projetos"]
+        },
+        {
+          "name": "tipo",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["projeto", "prospeccao", "orcamento", "outro"]
+        },
+        {
+          "name": "descricao",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "percentual_conclusao",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "data_conclusao",
+          "type": "date",
           "required": false,
           "system": false
         }
@@ -1234,6 +1297,81 @@
         {
           "name": "sucesso",
           "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "comentarios",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "delete": "@request.auth.id != '' && (autor_id = @request.auth.id || @request.auth.funcao = 'diretor')"
+      },
+      "fields": [
+        {
+          "name": "empresa_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "empresas"
+        },
+        {
+          "name": "card_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "projetos"
+        },
+        {
+          "name": "tarefa_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "tarefas"
+        },
+        {
+          "name": "autor_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "destinatario_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "texto",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "anexos",
+          "type": "file",
           "required": false,
           "system": false
         },

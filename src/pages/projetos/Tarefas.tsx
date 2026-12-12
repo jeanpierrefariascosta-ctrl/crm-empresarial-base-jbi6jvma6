@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { Link } from 'react-router-dom'
 import { Plus, CheckCircle2, Clock, AlertCircle, Lock } from 'lucide-react'
 import {
   Dialog,
@@ -178,6 +180,7 @@ export default function Tarefas() {
             <TableRow>
               <TableHead>Título</TableHead>
               <TableHead>Projeto</TableHead>
+              <TableHead>Progresso</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>SLA</TableHead>
               <TableHead>Ações</TableHead>
@@ -186,7 +189,7 @@ export default function Tarefas() {
           <TableBody>
             {tarefas.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center h-24">
+                <TableCell colSpan={6} className="text-center h-24">
                   Nenhuma tarefa.
                 </TableCell>
               </TableRow>
@@ -199,13 +202,44 @@ export default function Tarefas() {
                   <TableRow key={t.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center space-x-2">
+                        {t.tarefa_pai_id && (
+                          <span
+                            className="text-xs text-muted-foreground border rounded px-1"
+                            title="Subtarefa"
+                          >
+                            ↳
+                          </span>
+                        )}
                         {isBlocked && (
                           <Lock className="w-4 h-4 text-orange-500" aria-label="Bloqueada" />
                         )}
                         <span>{t.titulo}</span>
                       </div>
                     </TableCell>
-                    <TableCell>{t.expand?.projeto_id?.nome || '-'}</TableCell>
+                    <TableCell>
+                      {t.expand?.projeto_id ? (
+                        <Link
+                          to={`/projetos/${t.expand.projeto_id.id}`}
+                          className="hover:underline"
+                        >
+                          {t.expand.projeto_id.nome}
+                        </Link>
+                      ) : (
+                        '-'
+                      )}
+                    </TableCell>
+                    <TableCell className="w-28">
+                      <div className="flex items-center gap-2">
+                        <Progress
+                          value={t.percentual_conclusao || 0}
+                          className="h-2"
+                          aria-label={`Progresso: ${t.percentual_conclusao || 0}%`}
+                        />
+                        <span className="text-xs text-muted-foreground w-9">
+                          {t.percentual_conclusao || 0}%
+                        </span>
+                      </div>
+                    </TableCell>
                     <TableCell>{getStatusBadge(t.status)}</TableCell>
                     <TableCell>{getDelayIndicator(t)}</TableCell>
                     <TableCell>

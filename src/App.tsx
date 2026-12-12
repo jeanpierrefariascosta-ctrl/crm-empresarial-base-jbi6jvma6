@@ -12,16 +12,12 @@ import Index from './pages/Index'
 import SalesDashboard from './pages/vendas/SalesDashboard'
 import Leads from './pages/vendas/Leads'
 import Clientes from './pages/vendas/Clientes'
-import Reunioes from './pages/vendas/Reunioes'
-import Propostas from './pages/vendas/Propostas'
 import Tarefas from './pages/projetos/Tarefas'
 import ProjectDashboard from './pages/projetos/ProjectDashboard'
 import ProjectKanban from './pages/projetos/ProjectKanban'
 import ProjectDetails from './pages/projetos/ProjectDetails'
 import ExecutiveDashboard from './pages/dashboard/ExecutiveDashboard'
-import MarketingDashboard from './pages/marketing/MarketingDashboard'
-import Campanhas from './pages/marketing/Campanhas'
-import CampanhaPublica from './pages/marketing/CampanhaPublica'
+import Usuarios from './pages/admin/Usuarios'
 import NotFound from './pages/NotFound'
 
 const App = () => (
@@ -34,22 +30,17 @@ const App = () => (
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/campanha/:id" element={<CampanhaPublica />} />
             <Route element={<Layout />}>
               <Route path="/" element={<Index />} />
               <Route path="/vendas/dashboard" element={<SalesDashboard />} />
               <Route path="/vendas/leads" element={<Leads />} />
               <Route path="/vendas/clientes" element={<Clientes />} />
-              <Route path="/vendas/reunioes" element={<Reunioes />} />
-              <Route path="/vendas/propostas" element={<Propostas />} />
               <Route path="/projetos/dashboard" element={<ProjectDashboard />} />
               <Route path="/projetos/kanban" element={<ProjectKanban />} />
               <Route path="/projetos/tarefas" element={<Tarefas />} />
               <Route path="/projetos/:id" element={<ProjectDetails />} />
-              <Route path="/marketing/dashboard" element={<MarketingDashboard />} />
-              <Route path="/marketing/campanhas" element={<Campanhas />} />
               <Route path="/dashboard/executivo" element={<ExecutiveDashboard />} />
-              {/* Fallback to NotFound inside Layout for generic unmatched protected routes */}
+              <Route path="/usuarios" element={<Usuarios />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
