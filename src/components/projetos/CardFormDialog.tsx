@@ -159,8 +159,8 @@ export function CardFormDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {GRUPOS.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {LABEL_GRUPO[g]}
+                    <SelectItem key={g.value} value={g.value}>
+                      {g.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -174,8 +174,8 @@ export function CardFormDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {TIPOS_CARD.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {LABEL_TIPO[t]}
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
