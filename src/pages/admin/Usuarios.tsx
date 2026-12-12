@@ -29,8 +29,13 @@ const FUNCOES = [
   { value: 'diretor', label: 'Diretor' },
   { value: 'gerente', label: 'Gerente' },
   { value: 'coordenador', label: 'Coordenador' },
+  { value: 'supervisor', label: 'Supervisor' },
+  { value: 'head', label: 'Head' },
   { value: 'analista', label: 'Analista' },
+  { value: 'sdr', label: 'SDR' },
+  { value: 'cdr', label: 'CDR' },
   { value: 'assistente', label: 'Assistente' },
+  { value: 'admin', label: 'Admin' },
 ]
 
 type FormUsuario = {
@@ -123,7 +128,15 @@ export default function Usuarios() {
       await recarregar()
     } catch (err: any) {
       console.error(err)
-      toast.error(err?.message || 'Erro ao salvar o usuário.')
+      const detalhe =
+        err?.response?.data && typeof err.response.data === 'object'
+          ? Object.entries(err.response.data)
+              .map(([campo, msg]) => `${campo}: ${msg}`)
+              .join(' · ')
+          : ''
+      toast.error(
+        detalhe ? `${err?.message} — ${detalhe}` : err?.message || 'Erro ao salvar o usuário.',
+      )
     } finally {
       setSalvando(false)
     }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:56:31.671Z",
+  "generatedAt": "2026-12-12T20:31:59.913Z",
   "collections": [
     {
       "name": "users",
@@ -7,9 +7,9 @@
       "apiRules": {
         "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
-        "create": "@request.auth.id != '' && @request.body.empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
-        "delete": "id = @request.auth.id"
+        "delete": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id"
       },
       "fields": [
         {
@@ -49,7 +49,18 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["analista", "sdr", "cdr", "supervisor", "head", "diretor", "admin"]
+          "selectValues": [
+            "analista",
+            "sdr",
+            "cdr",
+            "supervisor",
+            "head",
+            "diretor",
+            "admin",
+            "gerente",
+            "coordenador",
+            "assistente"
+          ]
         },
         {
           "name": "departamento",
@@ -663,7 +674,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
-        "create": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "delete": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id"
       },
@@ -1000,7 +1011,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
-        "create": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "delete": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id"
       },
@@ -1323,7 +1334,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
-        "create": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id",
         "delete": "@request.auth.id != '' && (autor_id = @request.auth.id || @request.auth.funcao = 'diretor')"
       },
