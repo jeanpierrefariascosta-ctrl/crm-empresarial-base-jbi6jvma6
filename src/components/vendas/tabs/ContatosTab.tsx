@@ -29,7 +29,9 @@ export function ContatosTab({ leadId, empresaId, clienteId }: any) {
       .collection('contatos')
       .getFullList({ filter: `lead_id="${leadId}"`, sort: 'nome' })
       .then(setContatos)
-  useEffect(load, [leadId])
+  useEffect(() => {
+    load()
+  }, [leadId])
 
   const save = async () => {
     if (!formData.nome) return toast({ variant: 'destructive', title: 'Nome é obrigatório' })

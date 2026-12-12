@@ -174,7 +174,10 @@ export default function Tarefas() {
                     <TableCell className="font-medium">
                       <div className="flex items-center space-x-2">
                         {isBlocked && (
-                          <Lock className="w-4 h-4 text-orange-500" title="Bloqueada" />
+                          <Lock
+                            className="w-4 h-4 text-orange-500"
+                            aria-label="Bloqueada"
+                          />
                         )}
                         <span>{t.titulo}</span>
                       </div>

@@ -27,7 +27,7 @@ import NotFound from './pages/NotFound'
 const App = () => (
   <ThemeProvider defaultTheme="dark" attribute="class">
     <AuthProvider>
-      <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
+      <BrowserRouter>
         <TooltipProvider>
           <Toaster />
           <Sonner />

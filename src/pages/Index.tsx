@@ -131,7 +131,7 @@ export default function Index() {
                   axisLine={false}
                   tickFormatter={(value) => `${value}`}
                 />
-                <ChartTooltip content={<ChartTooltipContent />} />
+                <ChartTooltip content={<ChartTooltipContent /> as any} />
                 <Bar dataKey="valor" fill="var(--color-valor)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartContainer>

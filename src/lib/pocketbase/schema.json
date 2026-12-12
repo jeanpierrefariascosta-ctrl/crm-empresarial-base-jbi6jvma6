@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-04-30T07:04:52.995Z",
+  "generatedAt": "2026-12-12T14:25:12.445Z",
   "collections": [
     {
       "name": "users",
       "type": "auth",
       "apiRules": {
-        "list": "id = @request.auth.id",
-        "view": "id = @request.auth.id",
+        "list": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id && ativo = true",
+        "view": "@request.auth.id != '' && empresa_id = @request.auth.empresa_id && ativo = true",
         "create": "",
         "update": "id = @request.auth.id",
         "delete": "id = @request.auth.id"

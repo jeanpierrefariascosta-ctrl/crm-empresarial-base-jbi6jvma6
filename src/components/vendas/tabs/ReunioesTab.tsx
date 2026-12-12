@@ -25,7 +25,9 @@ export function ReunioesTab({ leadId }: any) {
       .collection('reunioes')
       .getFullList({ filter: `lead_id="${leadId}"`, sort: '-data_hora' })
       .then(setReunioes)
-  useEffect(load, [leadId])
+  useEffect(() => {
+    load()
+  }, [leadId])
 
   const agendar = async () => {
     if (!titulo || !dataHora)

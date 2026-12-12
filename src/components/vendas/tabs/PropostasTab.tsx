@@ -33,7 +33,9 @@ export function PropostasTab({ leadId, empresaId, valorPrevisto }: any) {
       .collection('propostas')
       .getFullList({ filter: `lead_id="${leadId}"`, sort: '-created' })
       .then(setPropostas)
-  useEffect(load, [leadId])
+  useEffect(() => {
+    load()
+  }, [leadId])
 
   const gerar = async () => {
     try {

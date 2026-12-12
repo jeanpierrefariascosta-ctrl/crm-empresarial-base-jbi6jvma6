@@ -164,7 +164,7 @@ export default function Campanhas() {
                         <Cell key={`cell-${i}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartTooltip content={<ChartTooltipContent /> as any} />
                   </PieChart>
                 </ChartContainer>
               </CardContent>
