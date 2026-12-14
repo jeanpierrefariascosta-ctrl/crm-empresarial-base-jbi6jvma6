@@ -89,6 +89,7 @@ export default function Usuarios() {
       telefone: u.telefone || '',
       cargo: u.cargo || '',
       funcao: u.funcao || 'analista',
+      departamento: u.departamento || 'vendas',
       ativo: u.ativo !== false,
     })
     setFormOpen(true)
@@ -112,6 +113,7 @@ export default function Usuarios() {
           telefone: form.telefone.trim(),
           cargo: form.cargo.trim(),
           funcao: form.funcao,
+          departamento: form.departamento,
           ativo: form.ativo,
         }
         if (form.senha.length >= 8) {
@@ -324,24 +326,42 @@ export default function Usuarios() {
                   </SelectContent>
                 </Select>
               </div>
-              {editando && (
-                <div className="space-y-2">
-                  <Label htmlFor="usu-ativo">Situação</Label>
-                  <Select
-                    value={form.ativo ? 'ativo' : 'inativo'}
-                    onValueChange={(v) => setForm({ ...form, ativo: v === 'ativo' })}
-                  >
-                    <SelectTrigger id="usu-ativo" aria-label="Situação do usuário">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ativo">Ativo</SelectItem>
-                      <SelectItem value="inativo">Inativo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="usu-departamento">Departamento</Label>
+                <Select
+                  value={form.departamento}
+                  onValueChange={(v) => setForm({ ...form, departamento: v })}
+                >
+                  <SelectTrigger id="usu-departamento" aria-label="Departamento">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DEPARTAMENTOS.map((d) => (
+                      <SelectItem key={d.value} value={d.value}>
+                        {d.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+            {editando && (
+              <div className="space-y-2">
+                <Label htmlFor="usu-ativo">Situação</Label>
+                <Select
+                  value={form.ativo ? 'ativo' : 'inativo'}
+                  onValueChange={(v) => setForm({ ...form, ativo: v === 'ativo' })}
+                >
+                  <SelectTrigger id="usu-ativo" aria-label="Situação do usuário">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ativo">Ativo</SelectItem>
+                    <SelectItem value="inativo">Inativo</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setFormOpen(false)} disabled={salvando}>
