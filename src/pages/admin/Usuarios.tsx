@@ -45,8 +45,15 @@ type FormUsuario = {
   telefone: string
   cargo: string
   funcao: string
+  departamento: string
   ativo: boolean
 }
+
+const DEPARTAMENTOS = [
+  { value: 'vendas', label: 'Vendas' },
+  { value: 'projetos', label: 'Projetos' },
+  { value: 'marketing', label: 'Marketing' },
+]
 
 const FORM_VAZIO: FormUsuario = {
   nome_completo: '',
@@ -55,6 +62,7 @@ const FORM_VAZIO: FormUsuario = {
   telefone: '',
   cargo: '',
   funcao: 'analista',
+  departamento: 'vendas',
   ativo: true,
 }
 
@@ -106,22 +114,29 @@ export default function Usuarios() {
           funcao: form.funcao,
           ativo: form.ativo,
         }
-        if (form.senha.length >= 8) payload.password = form.senha
-        await pb.collection('users').update(editando.id, payload)
+        if (form.senha.length >= 8) {
+          payload.password = form.senha
+          payload.passwordConfirm = form.senha
+        }
+        await pb.collection('users').update(editando.id, payload, { requestKey: null })
         toast.success('Usuário atualizado!')
       } else {
-        await pb.collection('users').create({
-          nome_completo: form.nome_completo.trim(),
-          name: form.nome_completo.trim(),
-          email: form.email.trim(),
-          password: form.senha,
-          passwordConfirm: form.senha,
-          telefone: form.telefone.trim(),
-          cargo: form.cargo.trim(),
-          funcao: form.funcao,
-          ativo: true,
-          empresa_id: user.empresa_id,
-        })
+        await pb.collection('users').create(
+          {
+            nome_completo: form.nome_completo.trim(),
+            name: form.nome_completo.trim(),
+            email: form.email.trim(),
+            password: form.senha,
+            passwordConfirm: form.senha,
+            telefone: form.telefone.trim(),
+            cargo: form.cargo.trim(),
+            funcao: form.funcao,
+            departamento: form.departamento,
+            ativo: true,
+            empresa_id: user.empresa_id,
+          },
+          { requestKey: null },
+        )
         toast.success('Usuário cadastrado! Já pode acessar com e-mail e senha.')
       }
       setFormOpen(false)
@@ -135,7 +150,7 @@ export default function Usuarios() {
               .join(' · ')
           : ''
       toast.error(
-        detalhe ? `${err?.message} — ${detalhe}` : err?.message || 'Erro ao salvar o usuário.',
+        detalhe ? `Erro de validação — ${detalhe}` : err?.message || 'Erro ao salvar o usuário.',
       )
     } finally {
       setSalvando(false)

@@ -1,12 +1,13 @@
 cronAdd('daily_sales_alerts', '0 9 * * *', () => {
   try {
-    const propostas = $app.findRecordsByFilter(
-      'propostas',
-      "status = 'enviada' && created < @now('-3days')",
-      '',
-      100,
-      0,
-    )
+    // @now não é avaliado pelo findRecordsByFilter do JSVM — calcula a data em JS
+    // e passa o valor literal (formato aceito pelo PocketBase: "YYYY-MM-DD HH:mm:ss.SSSZ")
+    const limite = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+    // formato de data do PocketBase: "YYYY-MM-DD HH:mm:ss.SSSZ"
+    const iso = limite.toISOString().replace('T', ' ')
+    const filtro = "status = 'enviada' && created < '" + iso + "'"
+
+    const propostas = $app.findRecordsByFilter('propostas', filtro, '', 100, 0)
 
     propostas.forEach((p) => {
       const lead = $app.findRecordById('leads', p.get('lead_id'))
